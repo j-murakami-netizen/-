@@ -1,0 +1,5 @@
+[
+  { "code": "NURSE", "role": "看護師", "standardPerPatient": 6, "defaultSalary": 450000, "description": "1人あたりの配置基準" },
+  { "code": "CARE", "role": "介護職員", "standardPerPatient": 8, "defaultSalary": 320000, "description": "介護職員の配置基準" },
+  { "code": "PT", "role": "理学療法士", "standardPerPatient": 30, "defaultSalary": 420000, "description": "理学療法士の人員基準" }
+]

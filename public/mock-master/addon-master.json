@@ -1,0 +1,5 @@
+[
+  { "code": "ADD1", "name": "看護配置加算", "monthlyAmount": 400000, "description": "看護配置基準を満たした場合の加算" },
+  { "code": "ADD2", "name": "リハビリ加算", "monthlyAmount": 180000, "description": "リハビリ体制加算" },
+  { "code": "ADD3", "name": "認知症ケア加算", "monthlyAmount": 120000, "description": "認知症患者対応の加算" }
+]

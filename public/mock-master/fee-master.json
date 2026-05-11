@@ -1,0 +1,5 @@
+[
+  { "code": "MED1", "name": "医療区分1", "dailyPoint": 280, "description": "療養病棟の基本診療報酬" },
+  { "code": "MED2", "name": "医療区分2", "dailyPoint": 220, "description": "療養病棟の医療区分2" },
+  { "code": "MED3", "name": "医療区分3", "dailyPoint": 180, "description": "療養病棟の医療区分3" }
+]

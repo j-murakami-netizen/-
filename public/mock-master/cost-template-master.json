@@ -1,0 +1,10 @@
+[
+  { "code": "DRUGS", "label": "薬剤費", "defaultValue": 280000, "description": "月間薬剤費" },
+  { "code": "MATERIALS", "label": "医療材料費", "defaultValue": 180000, "description": "月間医療材料費" },
+  { "code": "MEALS", "label": "給食費", "defaultValue": 160000, "description": "月間給食費" },
+  { "code": "LINEN", "label": "リネン費", "defaultValue": 90000, "description": "月間リネン費" },
+  { "code": "UTILITIES", "label": "光熱費", "defaultValue": 130000, "description": "月間光熱費" },
+  { "code": "CLEANING", "label": "清掃委託費", "defaultValue": 110000, "description": "月間清掃委託費" },
+  { "code": "EQUIPMENT", "label": "設備リース", "defaultValue": 100000, "description": "月間設備リース費" },
+  { "code": "OTHER", "label": "その他固定費", "defaultValue": 120000, "description": "月間その他固定費" }
+]
