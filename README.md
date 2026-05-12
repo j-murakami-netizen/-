@@ -1,29 +1,26 @@
-# 療養型病棟 経営・人員配置シミュレーター
+# LTC Manager
 
-このプロジェクトは、療養型病棟向けの経営・人員配置シミュレーターです。診療報酬マスターや加算、人員基準、費用テンプレートはクラウドマスターから取得し、入力変更に応じて即時計算します。
+療養型病棟向けの経営・人員配置シミュレーターです。診療報酬マスター、加算、人員基準、費用テンプレートはJSON/APIから取得し、ユーザー別の設定と月次実績はSupabase Auth + Supabase DBへ保存します。
 
 ## 概要
 
 - Next.js + TypeScript + React + Tailwind CSS
+- Supabase Authによるログイン、新規登録、ログアウト、パスワード再設定
+- Supabase DBによるユーザー別設定保存、次回ログイン時の自動読み込み
+- 月次実績保存、前月比較、3カ月比較、前年同月比較、任意期間比較
+- 数字から読み取れるオートレビューとPDCA提案
+- 予算期間設定: 月次、四半期、半期、年度、任意期間
 - マスター情報はアプリ内に永続保存しない
-- `localStorage`は入力シナリオ保存のみに使用
-- `npm run build` が成功する構成
+- `localStorage` は入力シナリオのバックアップ読込のみに使用
 
 ## 起動方法
 
-1. 依存関係をインストール
-
 ```bash
-npm install
-```
-
-2. 開発サーバーを起動
-
-```bash
+npm ci
 npm run dev
 ```
 
-3. ブラウザでアクセス
+ブラウザで開きます。
 
 ```text
 http://localhost:3000
@@ -31,38 +28,58 @@ http://localhost:3000
 
 ## 環境変数
 
-`.env.example` を参考にして `.env` を作成してください。
-
-- `NEXT_PUBLIC_MASTER_BASE_URL`: マスター取得先のベースURL
-
-例:
+`.env.example` を参考に `.env.local` を作成します。
 
 ```bash
-NEXT_PUBLIC_MASTER_BASE_URL=https://example.com/master
+NEXT_PUBLIC_MASTER_BASE_URL=/mock-master
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 ```
 
-## クラウドマスター連携方法
+## Supabase連携
 
-アプリは次のエンドポイントに対して `GET` リクエストを送信します。
+1. Supabaseプロジェクトを作成します。
+2. AuthenticationのEmailログインを有効にします。
+3. `supabase/schema.sql` をSupabase SQL Editorで実行します。
+4. `.env.local` またはVercel環境変数に `NEXT_PUBLIC_SUPABASE_URL` と `NEXT_PUBLIC_SUPABASE_ANON_KEY` を設定します。
+5. アプリで新規登録またはログインします。
 
-- `/fee-master.json`
-- `/addon-master.json`
-- `/staff-standard-master.json`
-- `/cost-template-master.json`
+RLSを有効化し、ログイン中ユーザー本人のデータのみ読み書きできる構成です。
 
-`NEXT_PUBLIC_MASTER_BASE_URL` を切り替えることで、ローカルモックと本番マスターを選択できます。
+## 保存対象
 
-## mock-masterの使い方
+- 初回設定に相当する入力条件
+- 基本条件
+- 患者構成
+- 人員配置
+- 費用
+- 加算
+- 予算入力と予算期間
+- 月次実績
+- 月次実績に紐づく患者構成、人員配置、費用内訳、加算設定、メモ
 
-`public/mock-master` にサンプルマスターを配置済みです。ローカル動作確認には `.env` を次のように設定してください。
+## クラウドマスター連携
+
+`NEXT_PUBLIC_MASTER_BASE_URL` を切り替えることで取得元を変更できます。
+
+- `GET /fee-master.json`
+- `GET /addon-master.json`
+- `GET /staff-standard-master.json`
+- `GET /cost-template-master.json`
+
+取得処理は `lib/masterClient.ts` に集約しています。マスター情報はDBやlocalStorageへ保存しません。
+
+## mock-master
+
+ローカル確認では次を設定します。
 
 ```bash
 NEXT_PUBLIC_MASTER_BASE_URL=/mock-master
 ```
 
-その後、`npm run dev` でブラウザにアクセスすると、モックマスターで動作します。
+`public/mock-master` の点数や加算はシミュレーション用サンプルです。医療制度上の正式値や算定可否としては扱わず、必ず厚生労働省資料、地方厚生局、施設届出状況を確認してください。
 
-## 計算式一覧
+## 計算式
 
 - 稼働患者数 = 病床数 × 稼働率
 - 区分別患者数 = 稼働患者数 × 患者区分割合
@@ -75,11 +92,26 @@ NEXT_PUBLIC_MASTER_BASE_URL=/mock-master
 - 利益率 = 利益 ÷ 総売上
 - 満床時売上 = 病床数 × 平均1日単価 × 月日数
 - 損益分岐稼働率 = 総費用 ÷ 満床時売上
+- 予算達成率 = 月間売上 ÷ 月間目標売上
+- 予算不足額 = max(0, 月間目標売上 - 月間売上)
+
+## 分析レビュー
+
+「分析」では保存済み月次実績から、売上、費用、利益、利益率、予算達成率、稼働患者数、空床数、人件費率、患者単価を比較します。
+
+オートレビューでは以下を表示します。
+
+- 良い兆候
+- 注意点
+- 次の確認
+- Plan
+- Do
+- Check
+- Act
 
 ## 今後の拡張案
 
-- 患者構成の区分を動的に追加／削除可能にする
-- マスター取得結果を画面で編集保存せずに一時保持する
-- CSV出力やPDFレポート出力
-- イベント履歴やシナリオ比較機能
-- 本番クラウドAPIとの認証連携
+- 複数施設管理
+- 施設別権限管理
+- PDF/Excel出力との月次実績連携
+- 厚生労働省マスター更新フロー
